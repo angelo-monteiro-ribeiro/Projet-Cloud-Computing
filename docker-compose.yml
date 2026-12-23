@@ -140,6 +140,65 @@ services:
     networks:
       - lakehouse-net
 
+  # ========================
+  # 4. INGESTION — PRODUCERS
+  # ========================
+  producer-1:
+    build:
+      context: .
+      dockerfile: docker/ingestion/Dockerfile
+    container_name: producer-1
+    command: ["python", "-m", "ingestion.producer"]
+    depends_on:
+      kafka:
+        condition: service_healthy
+      kafka-init:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+    environment:
+      WORKER_ID: producer-1
+      DEPARTMENTS: ${PRODUCER_1_DEPARTMENTS:-69,01,38}
+      ADEME_API_URL: ${ADEME_API_URL}
+      ADEME_PAGE_SIZE: ${ADEME_PAGE_SIZE:-500}
+      MAX_RECORDS_PER_DEPT: ${MAX_RECORDS_PER_DEPT:-2000}
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      KAFKA_TOPIC_RAW: ${KAFKA_TOPIC_RAW:-dpe-raw}
+      POSTGRES_HOST: postgres
+      POSTGRES_DB: ${POSTGRES_DB:-lakehouse}
+      POSTGRES_USER: ${POSTGRES_USER:-lakehouse}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-lakehouse}
+    networks:
+      - lakehouse-net
+
+  producer-2:
+    build:
+      context: .
+      dockerfile: docker/ingestion/Dockerfile
+    container_name: producer-2
+    command: ["python", "-m", "ingestion.producer"]
+    depends_on:
+      kafka:
+        condition: service_healthy
+      kafka-init:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+    environment:
+      WORKER_ID: producer-2
+      DEPARTMENTS: ${PRODUCER_2_DEPARTMENTS:-75,92,33}
+      ADEME_API_URL: ${ADEME_API_URL}
+      ADEME_PAGE_SIZE: ${ADEME_PAGE_SIZE:-500}
+      MAX_RECORDS_PER_DEPT: ${MAX_RECORDS_PER_DEPT:-2000}
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      KAFKA_TOPIC_RAW: ${KAFKA_TOPIC_RAW:-dpe-raw}
+      POSTGRES_HOST: postgres
+      POSTGRES_DB: ${POSTGRES_DB:-lakehouse}
+      POSTGRES_USER: ${POSTGRES_USER:-lakehouse}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-lakehouse}
+    networks:
+      - lakehouse-net
+
 volumes:
   kafka_data:
   seaweedfs_master_data:
